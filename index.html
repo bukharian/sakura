@@ -67,19 +67,9 @@
       <div class="log" id="log"></div>
     </section>
   </div>
-  <audio id="background-music" loop preload="none">
+  <audio id="background-music" loop preload="auto">
     <source src="./background-music.mp3" type="audio/mpeg" />
   </audio>
-  <script>
-    const music = document.getElementById("background-music");
-    function startMusic() {
-      if (!music.paused) return;
-      music.play().catch(() => {});
-    }
-
-    document.addEventListener("click", startMusic, { capture: true, once: true });
-    startMusic();
-  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
