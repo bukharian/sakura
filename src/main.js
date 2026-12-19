@@ -442,7 +442,7 @@ async function init() {
   renderAt(0);
   const readyDialog = document.createElement("dialog");
   readyDialog.setAttribute("aria-labelledby", "ready-title");
-  readyDialog.innerHTML = '<p id="ready-title">Are u ready?</p><button type="button" autofocus>Yes</button>';
+  readyDialog.innerHTML = '<h1 id="ready-title">Are you ready?</h1><button type="button">Yes</button>';
   Object.assign(readyDialog.style, {
     position: "fixed",
     inset: "0",
@@ -452,22 +452,29 @@ async function init() {
     maxHeight: "none",
     margin: "0",
     boxSizing: "border-box",
-    background: "#170e17",
+    background: "radial-gradient(ellipse at 50% 42%, #4a1c32 0%, #21101e 40%, #08060b 82%)",
     color: "#fff3f8",
     border: "0",
     padding: "24px",
     textAlign: "center",
     placeContent: "center",
-    font: "600 clamp(28px, 6vw, 54px) system-ui",
+    justifyItems: "center",
+    font: "500 1rem system-ui",
+  });
+  Object.assign(readyDialog.querySelector("h1").style, {
+    margin: "0 0 30px",
+    font: 'italic 500 clamp(3.25rem, 9vw, 7.5rem)/0.95 "Cormorant Garamond", Georgia, serif',
+    letterSpacing: "-0.04em",
+    textShadow: "0 4px 36px #ed92b570",
   });
   const yesButton = readyDialog.querySelector("button");
   Object.assign(yesButton.style, {
-    background: "#ffc0d8",
+    background: "#ffd0e1",
     color: "#241520",
     border: "0",
     borderRadius: "999px",
-    padding: "10px 28px",
-    font: "inherit",
+    padding: "0.8rem 2.5rem",
+    font: "600 1rem system-ui",
     cursor: "pointer",
   });
   readyDialog.addEventListener("cancel", (event) => event.preventDefault());
@@ -478,11 +485,18 @@ async function init() {
   yesButton.addEventListener("click", async () => {
     yesButton.disabled = true;
     const music = document.getElementById("background-music");
-    try {
-      await music.play();
-    } catch {
-      // Allow the rose to play if the soundtrack is unavailable.
-    }
+    // Start silently within the click gesture, then sync from time zero.
+    music.muted = true;
+    const playback = music.play().catch(() => {});
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fade = readyDialog.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: reduceMotion ? 0 : 620, easing: "ease-in-out", fill: "forwards" },
+    );
+    await fade.finished;
+    await playback;
+    music.currentTime = 0;
+    music.muted = false;
     readyDialog.close();
     readyDialog.remove();
     stage.style.visibility = "";
