@@ -23,7 +23,6 @@
       </div>
 
       <div class="controls" id="controls">
-        <button id="music-toggle" type="button" aria-pressed="false">Play music</button>
         <button id="skip">skip intro ⏭</button>
         <button id="overview">overview</button>
         <button id="replay">↺ replay</button>
@@ -73,33 +72,13 @@
   </audio>
   <script>
     const music = document.getElementById("background-music");
-    const musicToggle = document.getElementById("music-toggle");
-    function updateMusicButton() {
-      musicToggle.textContent = music.paused ? "Play music" : "Pause music";
-      musicToggle.setAttribute("aria-pressed", String(!music.paused));
-    }
-    music.addEventListener("playing", updateMusicButton);
-    music.addEventListener("pause", updateMusicButton);
-    musicToggle.addEventListener("click", async () => {
-      if (!music.paused) {
-        music.pause();
-        return;
-      }
-      try {
-        await music.play();
-      } catch {
-        musicToggle.textContent = "Retry music";
-      }
-    });
-    function startMusicOnFirstTap(event) {
-      document.removeEventListener("click", startMusicOnFirstTap, true);
-      if (!musicToggle.contains(event.target) && music.paused) {
-        music.play().catch(updateMusicButton);
-      }
+    function startMusic() {
+      if (!music.paused) return;
+      music.play().catch(() => {});
     }
 
-    document.addEventListener("click", startMusicOnFirstTap, true);
-    music.play().catch(updateMusicButton);
+    document.addEventListener("click", startMusic, { capture: true, once: true });
+    startMusic();
   </script>
   <script type="module" src="/src/main.js"></script>
 </body>
