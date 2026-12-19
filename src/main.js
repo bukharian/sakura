@@ -438,18 +438,47 @@ async function init() {
     requestAnimationFrame(loop);
   };
   renderAt(0);
-  document.addEventListener("click", async () => {
+  const readyDialog = document.createElement("dialog");
+  readyDialog.setAttribute("aria-labelledby", "ready-title");
+  readyDialog.innerHTML = '<p id="ready-title">Are u ready?</p><button type="button" autofocus>Yes</button>';
+  Object.assign(readyDialog.style, {
+    background: "#241520",
+    color: "#fff3f8",
+    border: "1px solid #b86487",
+    borderRadius: "16px",
+    padding: "24px 36px",
+    textAlign: "center",
+    font: "600 22px system-ui",
+  });
+  const yesButton = readyDialog.querySelector("button");
+  Object.assign(yesButton.style, {
+    background: "#ffc0d8",
+    color: "#241520",
+    border: "0",
+    borderRadius: "999px",
+    padding: "10px 28px",
+    font: "inherit",
+    cursor: "pointer",
+  });
+  readyDialog.addEventListener("cancel", (event) => event.preventDefault());
+  document.body.append(readyDialog);
+  readyDialog.showModal();
+
+  yesButton.addEventListener("click", async () => {
+    yesButton.disabled = true;
     const music = document.getElementById("background-music");
     try {
       await music.play();
     } catch {
       // Allow the rose to play if the soundtrack is unavailable.
     }
+    readyDialog.close();
+    readyDialog.remove();
     start = performance.now();
     prev = start;
     ui.skip.disabled = false;
     requestAnimationFrame(loop);
-  }, { once: true, capture: true });
+  }, { once: true });
 }
 
 init();
