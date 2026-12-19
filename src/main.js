@@ -277,7 +277,7 @@ async function init() {
   controls.enabled = false;
 
   let mode = "intro"; // intro | explore
-  let start = performance.now();
+  let start = 0;
   let quoteFade = 1;
   const settledSnap = evaluateTimeline(ROSE_END);
   let focus = null;        // spot currently focused in explore mode
@@ -385,12 +385,13 @@ async function init() {
     if (b) { e.preventDefault(); focusLanguage(+b.dataset.i); }
   });
 
+  ui.skip.disabled = true;
   ui.skip.addEventListener("click", enterExplore);
   ui.replay.addEventListener("click", replay);
   ui.overview.addEventListener("click", overview);
   ui.fs.addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()));
   window.addEventListener("keydown", (e) => {
-    if (e.target === ui.q) return;
+    if (!start || e.target === ui.q) return;
     if (e.code === "Space") { e.preventDefault(); replay(); }
     else if (e.key === "f" || e.key === "F") ui.fs.click();
     else if (e.key === "Escape") overview();
@@ -436,7 +437,19 @@ async function init() {
     }
     requestAnimationFrame(loop);
   };
-  requestAnimationFrame(loop);
+  renderAt(0);
+  document.addEventListener("click", async () => {
+    const music = document.getElementById("background-music");
+    try {
+      await music.play();
+    } catch {
+      // Allow the rose to play if the soundtrack is unavailable.
+    }
+    start = performance.now();
+    prev = start;
+    ui.skip.disabled = false;
+    requestAnimationFrame(loop);
+  }, { once: true, capture: true });
 }
 
 init();
