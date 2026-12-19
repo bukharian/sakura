@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rose of 117 Languages</title>
+  <title>Sakura — Rose of 117 Languages</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500&family=Noto+Sans+Armenian:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Ethiopic:wght@400;500&family=Noto+Sans+Georgian:wght@400;500&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Hebrew:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&family=Noto+Sans+Khmer:wght@400;500&family=Noto+Sans+Lao:wght@400;500&family=Noto+Sans+Malayalam:wght@400;500&family=Noto+Sans+Myanmar:wght@400;500&family=Noto+Sans+Oriya:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Thai:wght@400;500&family=Noto+Sans:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
@@ -23,6 +23,7 @@
       </div>
 
       <div class="controls" id="controls">
+        <button id="music-toggle" type="button" aria-pressed="false">Play music</button>
         <button id="skip">skip intro ⏭</button>
         <button id="overview">overview</button>
         <button id="replay">↺ replay</button>
@@ -67,6 +68,31 @@
       <div class="log" id="log"></div>
     </section>
   </div>
+  <audio id="background-music" loop preload="none">
+    <source src="./background-music.mp3" type="audio/mpeg" />
+  </audio>
+  <script>
+    const music = document.getElementById("background-music");
+    const musicToggle = document.getElementById("music-toggle");
+    function updateMusicButton() {
+      musicToggle.textContent = music.paused ? "Play music" : "Pause music";
+      musicToggle.setAttribute("aria-pressed", String(!music.paused));
+    }
+    music.addEventListener("playing", updateMusicButton);
+    music.addEventListener("pause", updateMusicButton);
+    musicToggle.addEventListener("click", async () => {
+      if (!music.paused) {
+        music.pause();
+        return;
+      }
+      try {
+        await music.play();
+      } catch {
+        musicToggle.textContent = "Retry music";
+      }
+    });
+    music.play().catch(updateMusicButton);
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
