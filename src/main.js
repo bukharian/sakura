@@ -113,6 +113,8 @@ function makeSpot(metadata, roseGroup, langIndex, wantAz) {
 
 // ---------------------------------------------------------------- scene
 async function init() {
+  const stage = document.getElementById("stage");
+  if (!RENDER_MODE) stage.style.visibility = "hidden";
   const vp = document.getElementById("viewport");
   const size = () => [vp.clientWidth, vp.clientHeight];
   let [W, H] = size();
@@ -442,13 +444,21 @@ async function init() {
   readyDialog.setAttribute("aria-labelledby", "ready-title");
   readyDialog.innerHTML = '<p id="ready-title">Are u ready?</p><button type="button" autofocus>Yes</button>';
   Object.assign(readyDialog.style, {
-    background: "#241520",
+    position: "fixed",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    maxWidth: "none",
+    maxHeight: "none",
+    margin: "0",
+    boxSizing: "border-box",
+    background: "#170e17",
     color: "#fff3f8",
-    border: "1px solid #b86487",
-    borderRadius: "16px",
-    padding: "24px 36px",
+    border: "0",
+    padding: "24px",
     textAlign: "center",
-    font: "600 22px system-ui",
+    placeContent: "center",
+    font: "600 clamp(28px, 6vw, 54px) system-ui",
   });
   const yesButton = readyDialog.querySelector("button");
   Object.assign(yesButton.style, {
@@ -463,6 +473,7 @@ async function init() {
   readyDialog.addEventListener("cancel", (event) => event.preventDefault());
   document.body.append(readyDialog);
   readyDialog.showModal();
+  readyDialog.style.display = "grid";
 
   yesButton.addEventListener("click", async () => {
     yesButton.disabled = true;
@@ -474,6 +485,7 @@ async function init() {
     }
     readyDialog.close();
     readyDialog.remove();
+    stage.style.visibility = "";
     start = performance.now();
     prev = start;
     ui.skip.disabled = false;
