@@ -91,6 +91,14 @@
         musicToggle.textContent = "Retry music";
       }
     });
+    function startMusicOnFirstTap(event) {
+      document.removeEventListener("click", startMusicOnFirstTap, true);
+      if (!musicToggle.contains(event.target) && music.paused) {
+        music.play().catch(updateMusicButton);
+      }
+    }
+
+    document.addEventListener("click", startMusicOnFirstTap, true);
     music.play().catch(updateMusicButton);
   </script>
   <script type="module" src="/src/main.js"></script>
